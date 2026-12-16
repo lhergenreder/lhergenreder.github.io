@@ -6,14 +6,164 @@ layout: default
   <div class="col-md-12">
     <h3 class="fw-bold pb-0 pt-4 mb-3 mt-2 text-center">Updates</h3>
     {% for post in site.data.news %}
-    <div class="row gx-0 mb-3 align-items-start">
+    {% assign has_photos = false %}
+    {% if post.image or post.images %}
+      {% assign has_photos = true %}
+    {% endif %}
+    <div class="row gx-0 {% if has_photos %}mb-4{% else %}mb-3{% endif %} align-items-start update-item">
       <div class="col-md-2 d-flex align-items-start">
         <p class="mb-0"><ins>{{ post.date }}</ins></p>
       </div>
       <div class="col-md-10">
-        <p class="mb-0">{{ post.desc | markdownify }}</p>
+        <div class="update-desc">{{ post.desc | markdownify }}</div>
+
+        {% if post.images and post.images.size > 0 %}
+          {% if post.images.size == 1 %}
+            {% assign item = post.images.first %}
+            {% if item.src %}
+              {% assign raw_src = item.src %}
+              {% assign img_caption = item.caption %}
+              {% assign img_alt = item.alt | default: item.caption | default: post.date %}
+            {% else %}
+              {% assign raw_src = item %}
+              {% assign img_caption = nil %}
+              {% assign img_alt = post.date %}
+            {% endif %}
+            {% assign first_char = raw_src | slice: 0, 1 %}
+            {% if first_char == '/' %}
+              {% assign img_url = site.github.url | append: raw_src %}
+            {% else %}
+              {% assign img_url = site.github.url | append: '/' | append: raw_src %}
+            {% endif %}
+            <figure class="update-photo-single mt-3 mb-0">
+              <img
+                src="{{ img_url }}"
+                alt="{{ img_alt | escape }}"
+                loading="lazy"
+                class="img-fluid rounded update-photo-img update-photo-trigger"
+                data-full-src="{{ img_url }}"
+                data-caption="{{ img_caption | default: '' | escape }}"
+                tabindex="0"
+                role="button"
+              >
+              {% if img_caption and img_caption != "" %}
+                <figcaption class="update-photo-caption text-muted mt-1">{{ img_caption }}</figcaption>
+              {% endif %}
+            </figure>
+          {% else %}
+            <div class="row row-cols-1 row-cols-sm-2 g-3 mt-1 update-photo-grid">
+              {% for item in post.images %}
+                {% if item.src %}
+                  {% assign raw_src = item.src %}
+                  {% assign img_caption = item.caption %}
+                  {% assign img_alt = item.alt | default: item.caption | default: post.date %}
+                {% else %}
+                  {% assign raw_src = item %}
+                  {% assign img_caption = nil %}
+                  {% assign img_alt = post.date %}
+                {% endif %}
+                {% assign first_char = raw_src | slice: 0, 1 %}
+                {% if first_char == '/' %}
+                  {% assign img_url = site.github.url | append: raw_src %}
+                {% else %}
+                  {% assign img_url = site.github.url | append: '/' | append: raw_src %}
+                {% endif %}
+                <div class="col">
+                  <figure class="mb-0">
+                    <img
+                      src="{{ img_url }}"
+                      alt="{{ img_alt | escape }}"
+                      loading="lazy"
+                      class="img-fluid rounded update-photo-grid-img update-photo-trigger"
+                      data-full-src="{{ img_url }}"
+                      data-caption="{{ img_caption | default: '' | escape }}"
+                      tabindex="0"
+                      role="button"
+                    >
+                    {% if img_caption and img_caption != "" %}
+                      <figcaption class="update-photo-caption text-muted mt-1">{{ img_caption }}</figcaption>
+                    {% endif %}
+                  </figure>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% elsif post.image and post.image != "" %}
+          {% assign first_char = post.image | slice: 0, 1 %}
+          {% if first_char == '/' %}
+            {% assign img_url = site.github.url | append: post.image %}
+          {% else %}
+            {% assign img_url = site.github.url | append: '/' | append: post.image %}
+          {% endif %}
+          {% assign img_alt = post.alt | default: post.caption | default: post.date %}
+          <figure class="update-photo-single mt-3 mb-0">
+            <img
+              src="{{ img_url }}"
+              alt="{{ img_alt | escape }}"
+              loading="lazy"
+              class="img-fluid rounded update-photo-img update-photo-trigger"
+              data-full-src="{{ img_url }}"
+              data-caption="{{ post.caption | default: '' | escape }}"
+              tabindex="0"
+              role="button"
+            >
+            {% if post.caption and post.caption != "" %}
+              <figcaption class="update-photo-caption text-muted mt-1">{{ post.caption }}</figcaption>
+            {% endif %}
+          </figure>
+        {% endif %}
       </div>
     </div>
     {% endfor %}
   </div>
 </div>
+
+<!-- Lightbox modal for update photos -->
+<div class="modal fade" id="updatePhotoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 bg-transparent shadow-none">
+      <div class="modal-body p-0 text-center position-relative">
+        <button type="button" class="btn-close btn-close-white update-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <img id="updatePhotoModalImg" src="" alt="" class="img-fluid rounded update-modal-img">
+        <p id="updatePhotoModalCaption" class="text-white small mt-2 mb-0 d-none"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var modalEl = document.getElementById("updatePhotoModal");
+    if (!modalEl || typeof bootstrap === "undefined") return;
+
+    var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    var modalImg = document.getElementById("updatePhotoModalImg");
+    var modalCaption = document.getElementById("updatePhotoModalCaption");
+
+    function openPhoto(el) {
+      modalImg.src = el.getAttribute("data-full-src") || el.src;
+      modalImg.alt = el.alt || "";
+      var caption = el.getAttribute("data-caption") || "";
+      if (caption.trim() !== "") {
+        modalCaption.textContent = caption;
+        modalCaption.classList.remove("d-none");
+      } else {
+        modalCaption.textContent = "";
+        modalCaption.classList.add("d-none");
+      }
+      modal.show();
+    }
+
+    document.querySelectorAll(".update-photo-trigger").forEach(function (img) {
+      img.addEventListener("click", function () {
+        openPhoto(img);
+      });
+      img.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openPhoto(img);
+        }
+      });
+    });
+  });
+</script>

@@ -60,3 +60,57 @@ body a {
     }
   }
 }
+
+/* Updates Photos Styling */
+.update-desc p:last-child {
+  margin-bottom: 0;
+}
+
+.update-photo-img {
+  max-height: 360px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+  transition: opacity 0.15s ease-in-out;
+
+  &:hover {
+    opacity: 0.94;
+  }
+}
+
+.update-photo-grid-img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  cursor: zoom-in;
+  transition: opacity 0.15s ease-in-out;
+
+  &:hover {
+    opacity: 0.94;
+  }
+}
+
+.update-photo-caption {
+  font-size: 0.82rem;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.update-modal-img {
+  max-height: 82vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.update-modal-close {
+  position: absolute;
+  top: -2rem;
+  right: 0;
+  opacity: 0.85;
+
+  &:hover {
+    opacity: 1;
+  }
+}

@@ -1,5 +1,7 @@
 - date: "Dec 2026"
   desc: "Successfully defended my Ph.D. dissertation in Engineering Sciences at Pontificia Universidad Católica de Chile: *Viscoplastic and shear-thinning effects on homogeneous and isotropic turbulence*."
+  image: "assets/img/updates/defensa_2.jpeg"
+  alt: "Ph.D. dissertation defense at Pontificia Universidad Católica de Chile"
 
 - date: "Dec 2026"
   desc: "Paper published in *Physical Review Fluids*: [Interscale energy transfer in a propeller-driven homogeneous and isotropic turbulence generation chamber](https://doi.org/10.1103/lp25-rhnc)."
